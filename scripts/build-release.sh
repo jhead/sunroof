@@ -32,24 +32,27 @@ export SUNROOF_BUILD_DIR="$work/app"
 export SUNROOF_OPENSSL_ROOT="$work/openssl"
 export SUNROOF_OPUS_ROOT="$work/opus"
 jobs=$(sysctl -n hw.ncpu)
+source_dir=$(mktemp -d "$work/sources.XXXXXX")
+trap 'rm -rf "$source_dir"' EXIT
 
-tar -xzf "$archives/$openssl.tar.gz" -C "$work"
-tar -xzf "$archives/$opus.tar.gz" -C "$work"
+tar -xzf "$archives/$openssl.tar.gz" -C "$source_dir"
+tar -xzf "$archives/$opus.tar.gz" -C "$source_dir"
 (
-    cd "$work/$openssl"
+    cd "$source_dir/$openssl"
     ./Configure "darwin64-$(uname -m)-cc" no-shared no-tests \
         --prefix="$SUNROOF_OPENSSL_ROOT" --libdir=lib
-    make -s -j "$jobs" install_sw
+    make -s -j "$jobs" build_libs
+    make -s install_dev
 )
-cp "$work/$openssl/LICENSE.txt" "$SUNROOF_OPENSSL_ROOT/LICENSE.txt"
-if [[ -f "$work/$openssl/NOTICE" ]]; then
-    cp "$work/$openssl/NOTICE" "$SUNROOF_OPENSSL_ROOT/NOTICE"
+cp "$source_dir/$openssl/LICENSE.txt" "$SUNROOF_OPENSSL_ROOT/LICENSE.txt"
+if [[ -f "$source_dir/$openssl/NOTICE" ]]; then
+    cp "$source_dir/$openssl/NOTICE" "$SUNROOF_OPENSSL_ROOT/NOTICE"
 fi
 
-cmake -S "$work/$opus" -B "$work/opus-build" -DCMAKE_BUILD_TYPE=Release \
+cmake -S "$source_dir/$opus" -B "$source_dir/opus-build" -DCMAKE_BUILD_TYPE=Release \
     -DBUILD_SHARED_LIBS=OFF -DCMAKE_INSTALL_LIBDIR=lib
-cmake --build "$work/opus-build" --parallel "$jobs"
-cmake --install "$work/opus-build" --prefix "$SUNROOF_OPUS_ROOT"
-cp "$work/$opus/COPYING" "$SUNROOF_OPUS_ROOT/COPYING"
+cmake --build "$source_dir/opus-build" --parallel "$jobs"
+cmake --install "$source_dir/opus-build" --prefix "$SUNROOF_OPUS_ROOT"
+cp "$source_dir/$opus/COPYING" "$SUNROOF_OPUS_ROOT/COPYING"
 
 "$root/scripts/build.sh"
