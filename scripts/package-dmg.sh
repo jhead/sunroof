@@ -11,7 +11,13 @@ dmg=${1:?Usage: package-dmg.sh path/to/Sunroof.dmg}
 umask 077
 scratch=$(mktemp -d)
 keychain="$scratch/signing.keychain-db"
+previous_keychains=()
+while IFS= read -r entry; do
+    entry=${entry#*\"}
+    previous_keychains+=("${entry%\"}")
+done < <(security list-keychains -d user)
 cleanup() {
+    security list-keychains -d user -s "${previous_keychains[@]}" 2>/dev/null || true
     security delete-keychain "$keychain" 2>/dev/null || true
     rm -rf "$scratch"
 }
@@ -21,6 +27,7 @@ keychain_password=$(openssl rand -hex 32)
 printf '%s' "$MACOS_CERTIFICATE" | base64 -D > "$scratch/signing.p12"
 printf '%s' "$NOTARY_KEY" | base64 -D > "$scratch/notary.p8"
 security create-keychain -p "$keychain_password" "$keychain"
+security list-keychains -d user -s "$keychain" "${previous_keychains[@]}"
 security unlock-keychain -p "$keychain_password" "$keychain"
 security import "$scratch/signing.p12" -k "$keychain" -P "$MACOS_CERTIFICATE_PASSWORD" -T /usr/bin/codesign
 security set-key-partition-list -S apple-tool:,apple:,codesign: -s -k "$keychain_password" "$keychain" >/dev/null
