@@ -1,0 +1,94 @@
+name: macOS
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: Build / ${{ matrix.arch }}
+    if: github.event_name == 'pull_request' || github.ref != 'refs/heads/main' || vars.MACOS_SIGNING_ENABLED != 'true'
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - runner: macos-15
+            arch: arm64
+          - runner: macos-15-intel
+            arch: x86_64
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 45
+
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Install build dependencies
+        run: brew install cmake openssl@3 opus
+
+      - name: Build and verify the app
+        env:
+          EXPECTED_ARCH: ${{ matrix.arch }}
+        run: |
+          ./scripts/build.sh
+          app=build/Sunroof.app
+          codesign --verify --deep --strict "$app"
+          lipo -verify_arch "$EXPECTED_ARCH" "$app/Contents/MacOS/Sunroof"
+          "$app/Contents/MacOS/Sunroof" --login-status
+
+  distribute:
+    name: Signed DMG / ${{ matrix.arch }}
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main' && vars.MACOS_SIGNING_ENABLED == 'true'
+    environment: macos-signing
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - runner: macos-15
+            arch: arm64
+          - runner: macos-15-intel
+            arch: x86_64
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 60
+
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Build and archive the corresponding source
+        env:
+          EXPECTED_ARCH: ${{ matrix.arch }}
+        run: |
+          ./scripts/build-release.sh
+          app=build/release/app/Sunroof.app
+          codesign --verify --deep --strict "$app"
+          lipo -verify_arch "$EXPECTED_ARCH" "$app/Contents/MacOS/Sunroof"
+          "$app/Contents/MacOS/Sunroof" --login-status
+          ./scripts/archive-source.sh dist/Sunroof-source.tar.gz
+
+      - name: Sign and notarize the disk image
+        env:
+          MACOS_CERTIFICATE: ${{ secrets.MACOS_CERTIFICATE }}
+          MACOS_CERTIFICATE_PASSWORD: ${{ secrets.MACOS_CERTIFICATE_PASSWORD }}
+          NOTARY_KEY: ${{ secrets.NOTARY_KEY }}
+          NOTARY_KEY_ID: ${{ secrets.NOTARY_KEY_ID }}
+          NOTARY_ISSUER_ID: ${{ secrets.NOTARY_ISSUER_ID }}
+          DMG_PATH: dist/Sunroof-macOS-${{ matrix.arch }}.dmg
+        run: ./scripts/package-dmg.sh "$DMG_PATH"
+
+      - name: Upload the notarized disk image and corresponding source
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        with:
+          name: Sunroof-macOS-${{ matrix.arch }}
+          path: |
+            dist/*.dmg
+            dist/Sunroof-source.tar.gz
+          if-no-files-found: error
+          compression-level: 0

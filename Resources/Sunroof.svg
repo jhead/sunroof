@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024">
+  <defs>
+    <path id="tile" d="M345 100H679C758 100 804 106 848 145C900 191 924 239 924 345V679C924 785 900 833 848 879C804 918 758 924 679 924H345C239 924 191 900 145 848C106 804 100 758 100 679V345C100 239 124 191 176 145C220 106 266 100 345 100Z"/>
+    <clipPath id="bounds"><use href="#tile"/></clipPath>
+    <linearGradient id="sky" x1=".12" y1="0" x2=".86" y2="1" gradientUnits="objectBoundingBox">
+      <stop stop-color="#173e59"/><stop offset=".49" stop-color="#112f4b"/><stop offset="1" stop-color="#091b35"/>
+    </linearGradient>
+    <radialGradient id="daybreak" cx="57%" cy="40%" r="48%">
+      <stop stop-color="#e3a884" stop-opacity=".31"/><stop offset=".58" stop-color="#a88787" stop-opacity=".09"/><stop offset="1" stop-color="#6983a2" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="well" x2="0" y2="1">
+      <stop stop-color="#18394e"/><stop offset="1" stop-color="#46818e"/>
+    </linearGradient>
+    <linearGradient id="glass" x1="0" y1="1" x2=".8" y2="0">
+      <stop stop-color="#5fabb3"/><stop offset=".48" stop-color="#96bcb5"/><stop offset="1" stop-color="#ecbf92"/>
+    </linearGradient>
+    <linearGradient id="front" x2=".15" y2="1">
+      <stop stop-color="#a9dde0"/><stop offset=".5" stop-color="#8dc6cb"/><stop offset="1" stop-color="#76adb9"/>
+    </linearGradient>
+    <linearGradient id="edge" x1="0" y1="0" x2="1" y2=".55">
+      <stop stop-color="#6095aa"/><stop offset=".65" stop-color="#40768d"/><stop offset="1" stop-color="#33586e"/>
+    </linearGradient>
+    <linearGradient id="sun" x1=".2" y1="0" x2=".65" y2="1">
+      <stop stop-color="#fff5c5"/><stop offset=".42" stop-color="#ffd58d"/><stop offset="1" stop-color="#ff995e"/>
+    </linearGradient>
+    <linearGradient id="rim" x1="0" y1="0" x2="1" y2="1">
+      <stop stop-color="#defffc" stop-opacity=".94"/><stop offset="1" stop-color="#cde0f4" stop-opacity=".48"/>
+    </linearGradient>
+  </defs>
+  <use href="#tile" transform="translate(0 7)" fill="#061122" opacity=".18"/>
+  <use href="#tile" fill="url(#sky)"/>
+  <g clip-path="url(#bounds)">
+    <path fill="url(#daybreak)" d="M100 100H924V924H100Z"/>
+    <use href="#tile" fill="none" stroke="#b1d6ec" stroke-opacity=".19" stroke-width="5"/>
+    <g transform="translate(0 26)">
+    <!-- Recess and rim of the open skylight, viewed from above. -->
+    <path d="M220 619Q218 607 233 591L386 429Q400 414 423 414H793Q810 414 810 429V463Q810 475 798 489L641 656Q628 671 605 671H246Q220 671 220 646Z" fill="url(#edge)"/>
+    <path d="M230 595L386 429Q400 414 423 414H791Q821 414 802 436L640 610Q626 626 604 626H242Q209 626 230 595Z" fill="url(#front)"/>
+    <path d="M284 591L414 452Q420 446 433 446H752L622 584Q615 591 603 591Z" fill="url(#well)"/>
+    <path d="M299 591L417 466Q424 458 437 458H742L622 584Q615 591 603 591Z" fill="url(#glass)"/>
+    <path d="M230 596L386 430Q400 415 423 415H790" fill="none" stroke="url(#rim)" stroke-width="4" stroke-linecap="round"/>
+    <!-- Sun and its short reflection on the glass. -->
+    <path d="M402 411a140 140 0 1 1 280 0c0 33-11 65-33 90H435c-22-25-33-57-33-90Z" fill="url(#sun)"/>
+    <path d="M451 519H636L623 533H438Z" fill="#ffdd9f" opacity=".9"/>
+    <path d="M469 547H585L575 558H459Z" fill="#fff0ba" opacity=".68"/>
+    <path d="M404 390A140 140 0 0 1 633 305" fill="none" stroke="#fff8d9" stroke-width="4" stroke-linecap="round" opacity=".8"/>
+    <path d="M242 627H603Q626 627 641 610L799 441" fill="none" stroke="#b6e4e8" stroke-opacity=".65" stroke-width="3"/>
+    </g>
+  </g>
+</svg>

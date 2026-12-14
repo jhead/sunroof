@@ -1,0 +1,20 @@
+Sunroof
+Copyright (c) 2026 Justin Head
+
+Sunroof is licensed under the GNU General Public License, version 3.
+See LICENSE for the full license and warranty terms.
+
+Sunroof uses the following unmodified third-party components. Their original
+licenses and copyright notices are included under Contents/Resources/Licenses
+in the app bundle and in the corresponding source archive.
+
+- Moonlight Common C (GPLv3): https://github.com/moonlight-stream/moonlight-common-c
+- ENet (MIT): https://github.com/cgutman/enet
+- nanors (MIT): https://github.com/sleepybishop/nanors
+- Opus (BSD 3-Clause): https://opus-codec.org/
+- OpenSSL (Apache 2.0): https://openssl-library.org/
+
+The GitHub Actions run that distributes each disk image also distributes its
+complete corresponding source archive, including these components and the
+scripts used to build and package Sunroof:
+https://github.com/jhead/sunroof/actions/workflows/macos.yml

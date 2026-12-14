@@ -1,0 +1,4 @@
+/build/
+/Vendor/
+.DS_Store
+/dist/
