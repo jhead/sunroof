@@ -31,7 +31,7 @@ export MACOSX_DEPLOYMENT_TARGET=15.0
 export SUNROOF_BUILD_DIR="$work/app"
 export SUNROOF_OPENSSL_ROOT="$work/openssl"
 export SUNROOF_OPUS_ROOT="$work/opus"
-jobs=$(sysctl -n hw.ncpu)
+jobs=$(getconf _NPROCESSORS_ONLN)
 source_dir=$(mktemp -d "$work/sources.XXXXXX")
 trap 'rm -rf "$source_dir"' EXIT
 

@@ -39,7 +39,7 @@ jobs:
           ./scripts/build.sh
           app=build/Sunroof.app
           codesign --verify --deep --strict "$app"
-          lipo -verify_arch "$EXPECTED_ARCH" "$app/Contents/MacOS/Sunroof"
+          lipo "$app/Contents/MacOS/Sunroof" -verify_arch "$EXPECTED_ARCH"
           "$app/Contents/MacOS/Sunroof" --login-status
 
   distribute:
@@ -69,7 +69,7 @@ jobs:
           ./scripts/build-release.sh
           app=build/release/app/Sunroof.app
           codesign --verify --deep --strict "$app"
-          lipo -verify_arch "$EXPECTED_ARCH" "$app/Contents/MacOS/Sunroof"
+          lipo "$app/Contents/MacOS/Sunroof" -verify_arch "$EXPECTED_ARCH"
           "$app/Contents/MacOS/Sunroof" --login-status
           ./scripts/archive-source.sh dist/Sunroof-source.tar.gz
 
